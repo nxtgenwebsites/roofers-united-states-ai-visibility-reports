@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website AI Visibility Report — Southern Roofing Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#121212;
+    --charcoal:#2B2A28;
+    --grey:#5B5854;
+    --grey-line:#DEDAD2;
+    --orange:#C1440E;
+    --orange-deep:#9C3509;
+    --white:#FFFFFF;
+    --paper:#FAF8F5;
+    --tag-immediate-bg:#C1440E;
+    --tag-urgent-bg:#2B2A28;
+    --tag-monitor-bg:transparent;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--charcoal);
+    font-family:'Cabin', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+
+  h1,h2,h3,.eyebrow,.badge,.stat-num,.nav-mark{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+  }
+
+  a{color:var(--orange-deep);}
+
+  .roofline{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    padding:22px 0;
+    color:var(--grey-line);
+    font-size:14px;
+    letter-spacing:2px;
+    user-select:none;
+  }
+  .roofline span{color:var(--orange);}
+
+  /* ---------- COVER ---------- */
+  .cover{
+    max-width:960px;
+    margin:0 auto;
+    padding:72px 32px 40px;
+  }
+  .cover-eyebrow{
+    font-size:13px;
+    letter-spacing:3px;
+    color:var(--orange-deep);
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  .cover h1{
+    font-size:clamp(38px, 6vw, 64px);
+    font-weight:700;
+    line-height:1.05;
+    letter-spacing:0.5px;
+    margin:0 0 6px;
+    color:var(--black);
+  }
+  .cover h1 em{
+    font-style:normal;
+    color:var(--orange);
+  }
+  .cover-sub{
+    font-size:19px;
+    color:var(--grey);
+    max-width:620px;
+    margin:18px 0 34px;
+  }
+  .cover-rule{
+    height:3px;
+    width:120px;
+    background:var(--orange);
+    margin-bottom:34px;
+  }
+  .meta-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
+    gap:24px;
+    border-top:1px solid var(--grey-line);
+    border-bottom:1px solid var(--grey-line);
+    padding:22px 0;
+  }
+  .meta-item .meta-label{
+    font-family:'Oswald', sans-serif;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--grey);
+    margin-bottom:6px;
+  }
+  .meta-item .meta-value{
+    font-size:16px;
+    font-weight:600;
+    color:var(--black);
+  }
+
+  /* ---------- SNAPSHOT ---------- */
+  .snapshot{
+    max-width:960px;
+    margin:0 auto;
+    padding:10px 32px 50px;
+  }
+  .snapshot-title{
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--grey);
+    margin-bottom:16px;
+  }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    border:1px solid var(--grey-line);
+  }
+  .stat-cell{
+    padding:24px 18px;
+    border-right:1px solid var(--grey-line);
+  }
+  .stat-cell:last-child{border-right:none;}
+  .stat-num{
+    font-size:40px;
+    font-weight:700;
+    color:var(--black);
+    line-height:1;
+  }
+  .stat-num.orange{color:var(--orange);}
+  .stat-label{
+    margin-top:8px;
+    font-size:12px;
+    color:var(--grey);
+    letter-spacing:0.5px;
+    font-family:'Cabin', sans-serif;
+  }
+
+  .intro-note{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 32px 60px;
+    font-size:16px;
+    color:var(--grey);
+    max-width:720px;
+  }
+  .intro-note strong{color:var(--charcoal);}
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section-block{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 32px 20px;
+  }
+  .section-header{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin:56px 0 28px;
+    padding-bottom:14px;
+    border-bottom:2px solid var(--black);
+  }
+  .section-num{
+    font-family:'Oswald', sans-serif;
+    font-size:15px;
+    color:var(--orange);
+    font-weight:600;
+    letter-spacing:1px;
+  }
+  .section-header h2{
+    font-size:26px;
+    font-weight:600;
+    margin:0;
+    color:var(--black);
+    letter-spacing:0.3px;
+  }
+
+  /* ---------- FINDING CARD ---------- */
+  .finding{
+    background:var(--white);
+    border:1px solid var(--grey-line);
+    margin-bottom:22px;
+    position:relative;
+  }
+  .finding-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    padding:22px 26px 16px;
+    flex-wrap:wrap;
+  }
+  .finding-title-wrap{flex:1; min-width:240px;}
+  .finding-eyebrow{
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--grey);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .finding-title{
+    font-family:'Oswald', sans-serif;
+    font-size:21px;
+    font-weight:600;
+    color:var(--black);
+    letter-spacing:0.2px;
+    line-height:1.25;
+  }
+
+  .badge{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    padding:8px 14px;
+    white-space:nowrap;
+    border:2px solid transparent;
+  }
+  .badge-immediate{
+    background:var(--tag-immediate-bg);
+    color:var(--white);
+    border-color:var(--tag-immediate-bg);
+  }
+  .badge-urgent{
+    background:var(--tag-urgent-bg);
+    color:var(--white);
+    border-color:var(--tag-urgent-bg);
+  }
+  .badge-monitor{
+    background:var(--tag-monitor-bg);
+    color:var(--charcoal);
+    border-color:var(--charcoal);
+  }
+
+  .finding-body{
+    padding:0 26px 26px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  @media(min-width:720px){
+    .finding-body{grid-template-columns:1fr 1fr;}
+  }
+
+  .block-label{
+    font-family:'Oswald', sans-serif;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--grey);
+    margin-bottom:8px;
+  }
+  .evidence{
+    font-size:14.5px;
+    color:var(--charcoal);
+    background:var(--paper);
+    border-left:3px solid var(--grey-line);
+    padding:14px 16px;
+  }
+  .consequence{
+    font-size:14.5px;
+    color:var(--charcoal);
+    border-left:3px solid var(--orange);
+    padding:14px 16px;
+    background:#FBF0EA;
+  }
+
+  .note-inline{
+    font-size:12.5px;
+    color:var(--grey);
+    font-style:italic;
+    padding:10px 26px 22px;
+    border-top:1px dashed var(--grey-line);
+    margin-top:-4px;
+  }
+
+  /* ---------- CLOSING / CONTACT PAGE ---------- */
+  .closing{
+    background:var(--black);
+    color:var(--white);
+    margin-top:70px;
+    padding:80px 32px 60px;
+  }
+  .closing-inner{
+    max-width:760px;
+    margin:0 auto;
+    text-align:center;
+  }
+  .closing-eyebrow{
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--orange);
+    font-weight:600;
+    margin-bottom:22px;
+  }
+  .closing h2{
+    font-size:clamp(30px,5vw,46px);
+    font-weight:700;
+    margin:0 0 18px;
+    letter-spacing:0.4px;
+  }
+  .closing-sub{
+    font-size:17px;
+    color:#C9C6C0;
+    max-width:600px;
+    margin:0 auto 28px;
+    line-height:1.7;
+  }
+  .closing-list{
+    list-style:none;
+    padding:0;
+    margin:0 auto 34px;
+    max-width:560px;
+    text-align:left;
+  }
+  .closing-list li{
+    position:relative;
+    padding-left:26px;
+    margin-bottom:14px;
+    font-size:16px;
+    color:#C9C6C0;
+    line-height:1.6;
+  }
+  .closing-list li::before{
+    content:"▲";
+    position:absolute;
+    left:0;
+    top:2px;
+    font-size:11px;
+    color:var(--orange);
+  }
+  .closing-note{
+    font-size:15px;
+    color:#C9C6C0;
+    max-width:560px;
+    margin:0 auto 40px;
+    line-height:1.7;
+  }
+  .closing-note a{color:var(--white); border-bottom:1px solid var(--orange); text-decoration:none;}
+  .closing-rule{
+    height:2px;
+    width:80px;
+    background:var(--orange);
+    margin:0 auto 40px;
+  }
+
+  .contact-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+    margin-bottom:44px;
+    text-align:left;
+    border-top:1px solid #3A3835;
+    border-bottom:1px solid #3A3835;
+    padding:26px 0;
+  }
+  .contact-item .meta-label{
+    font-family:'Oswald', sans-serif;
+    font-size:11px;
+    letter-spacing:2px;
+    color:#8D8A85;
+    margin-bottom:6px;
+  }
+  .contact-item .meta-value{
+    font-size:16px;
+    font-weight:600;
+    color:var(--white);
+  }
+  .contact-item a{color:var(--white); text-decoration:none; border-bottom:1px solid var(--orange);}
+
+  .cta-row{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Oswald', sans-serif;
+    font-size:14px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:17px 30px;
+    font-weight:600;
+    display:inline-block;
+    transition:opacity 0.15s ease;
+  }
+  .btn:hover{opacity:0.88;}
+  .btn-primary{
+    background:var(--orange);
+    color:var(--white);
+  }
+  .btn-secondary{
+    background:transparent;
+    color:var(--white);
+    border:2px solid var(--white);
+  }
+
+  .foot-line{
+    margin-top:56px;
+    font-size:12px;
+    color:#7A7773;
+    letter-spacing:0.5px;
+  }
+
+  @media(max-width:640px){
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .stat-cell{border-bottom:1px solid var(--grey-line);}
+    .stat-cell:nth-child(2n){border-right:none;}
+    .finding-head{flex-direction:column;}
+  }
+
+  @media print{
+    .closing{background:var(--black); -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .finding{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="roofline">▲ ▲ ▲ <span>▲</span> ▲ ▲ ▲ ▲ <span>▲</span> ▲ ▲ ▲</div>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="cover-eyebrow">Website AI Visibility Report</div>
+  <h1>Southern Roofing Co.<br><em>Search &amp; AI Visibility</em> Findings</h1>
+  <p class="cover-sub">A homepage, Google Business Profile, and AI-crawlability review identifying where Southern Roofing Co. is losing visibility across search engines and AI answer engines — and what's at stake if each gap stays open.</p>
+  <div class="cover-rule"></div>
+  <div class="meta-row">
+    <div class="meta-item">
+      <div class="meta-label">Website Audited</div>
+      <div class="meta-value">srctn.com</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Scope</div>
+      <div class="meta-value">Homepage + GBP + AI Access</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Prepared By</div>
+      <div class="meta-value">AI Visibility Analyst<br>Tony Web Studio</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Findings</div>
+      <div class="meta-value">13 Total</div>
+    </div>
+  </div>
+</section>
+
+<!-- SNAPSHOT -->
+<section class="snapshot">
+  <div class="snapshot-title">Severity Snapshot</div>
+  <div class="stat-grid">
+    <div class="stat-cell">
+      <div class="stat-num orange">6</div>
+      <div class="stat-label">Immediate</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Urgent</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Monitor</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">13</div>
+      <div class="stat-label">Total Findings</div>
+    </div>
+  </div>
+</section>
+
+<p class="intro-note">This review covers what is <strong>currently visible and verifiable</strong> across Southern Roofing Co.'s public homepage, live Google Business Profile, and the site's accessibility to AI crawlers. Each finding below is stated with its supporting evidence and the direct business consequence if it remains unaddressed — status labels reflect urgency, not sequence.</p>
+
+<!-- SECTION A -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Local &amp; AI Discovery Risks</h2>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Local Pack / Google Maps</div>
+        <div class="finding-title">Name Collision &amp; Review-Link Routing</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">A live search for "southern roofing company nashville" places at least three near-identically named businesses directly adjacent in the local 3-pack, making it easy for a searcher to click into the wrong contractor before ever reaching Southern Roofing Co.'s own profile.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Trust built through Southern Roofing Co.'s 4.9★/107-review reputation, BBB standing, and GAF certification can be redirected to a similarly-named competitor one click away — before a lead ever reaches the business.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Homepage Trust Strip</div>
+        <div class="finding-title">Google Reviews Badge Misroutes to a Generic Map View</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The "4.9★ / 107 Google Reviews" badge on the homepage links to a raw Google Maps coordinate URL rather than a direct link to the GBP review panel. This type of link commonly renders a cluttered map view with nearby competitor pins instead of a clean, single-business review screen.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">A visitor who clicks the strongest proof point on the page — the review badge — can land on a map full of competitors instead of Southern Roofing Co.'s own reviews, undoing the exact trust the badge was meant to build.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Google Business Profile vs. Website</div>
+        <div class="finding-title">Service Priority Mismatch</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The live GBP service list leads with Commercial Roof Repair, Commercial Roof Replacement, Flat Roof Repair, and Roof Maintenance Program before any residential item appears. The homepage leads with residential hero imagery, residential testimonials, and homeowner-directed FAQ copy, with Commercial positioned as a secondary nav item.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Google and AI systems read the GBP and the website as declarations from the same entity. A visible mismatch weakens ranking confidence on both fronts — commercial searchers land on a residential-first site, and residential searchers are matched against a commercial-first profile.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Geo-Consistency (GEO)</div>
+        <div class="finding-title">Service-Area Mismatch Between GBP and Website</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">GBP's "Areas Served" list includes Spring Hill, Dickson, Columbia, Clarksville, La Vergne, Smyrna, Gallatin, and Lebanon. The website's Service Areas pages list Manchester, Bellevue, Donelson, Hermitage, and Thompson Station — none of which appear on the GBP list, while several GBP areas never appear on the website at all.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Geo-relevance is a core local-pack ranking factor, and Google cross-references GBP against on-site location data. Wherever the two disagree, the business's claimed service area becomes unreliable to the algorithm — and invisible to "near me" searches in the unmatched towns.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">AI Crawlability</div>
+        <div class="finding-title">Cloudflare Configuration May Be Blocking AI Crawlers</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">Direct server access to srctn.com was blocked at the network level during this review. This behavior is consistent with Cloudflare's default bot-management settings, which — unless specifically allowlisted — block non-browser user agents, including known AI crawlers such as GPTBot, ClaudeBot, PerplexityBot, and Google-Extended.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">If AI crawler access is restricted, none of the site's content — FAQs, service pages, trust signals — can be read or cited by AI answer engines (ChatGPT, Gemini, Perplexity, Google AI Overviews), regardless of how well it's written. This is a binary risk: the content either exists to these systems or it doesn't.</div>
+      </div>
+    </div>
+    <div class="note-inline">Flagged from an inability to independently reach the server directly — this can be confirmed with a full Cloudflare bot-configuration audit. Tony Web Studio runs this exact AI-signal diagnostic for roofing clients and can share the complete findings on request.</div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Structured Data</div>
+        <div class="finding-title">FAQ Content May Be Invisible to AI Answer Engines</div>
+      </div>
+      <span class="badge badge-immediate">Immediate</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The homepage carries a genuinely strong, well-written 8-question FAQ section — exactly the kind of content AI engines pull into direct answers. Whether it carries FAQPage schema (JSON-LD) could not be confirmed without raw source access, and is a moot question if crawler access is restricted (see above).</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Well-written FAQ content that isn't both schema-marked and crawlable produces zero AI-visibility return. The asset exists on the page but may be structurally prevented from doing the job it was written for.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION B -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>On-Site Trust &amp; Authority Architecture</h2>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Homepage</div>
+        <div class="finding-title">Trust Signal Hierarchy Leads With Unverifiable Claims</div>
+      </div>
+      <span class="badge badge-urgent">Urgent</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The above-the-fold trust strip (40+ Years, Expert Roofers, Premium Materials, 100% Satisfaction, Licensed &amp; Insured, Free Estimates) is entirely self-declared text. The verifiable, third-party-backed proof — BBB A+ seal, 4.9★/107 Google Reviews, GAF Certified badge — sits beneath it.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Search and AI ranking systems weight third-party-verifiable trust signals far more heavily than self-declared claims. Leading with unverifiable copy delays the moment a visitor — or a crawler — reaches the proof that actually builds authority.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Internal Pages</div>
+        <div class="finding-title">Authority Strip Placement Inconsistent Site-Wide</div>
+      </div>
+      <span class="badge badge-urgent">Urgent</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">On interior site pages, the BBB / Google Reviews / GAF authority strip sits mid-body rather than immediately below the hero section, unlike the homepage's own placement pattern.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">AI and search crawlers weight content proximity to the top of a page more heavily when establishing entity trust. Placing authority signals mid-scroll on the majority of the site's indexed pages reduces their weight everywhere except the homepage.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Certification Display</div>
+        <div class="finding-title">GAF Badge Illegible on Desktop</div>
+      </div>
+      <span class="badge badge-urgent">Urgent</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The GAF Certified Contractor badge renders at a fixed ~60px icon size in both the hero and footer trust strips, with no accompanying legible text label at desktop viewing size.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">A credential that can't be read doesn't function as a trust signal for a visitor, and contributes minimal semantic value to a crawler unless paired with readable text or markup.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION C -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Citation &amp; Directory Consistency</h2>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Authority Backlinks</div>
+        <div class="finding-title">Major Directory Coverage Is Incomplete</div>
+      </div>
+      <span class="badge badge-urgent">Urgent</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">A directory search surfaced no clearly claimed, fully-built profile on Angi for this specific business. A Houzz listing exists under a near-identical business name but appears thin or unclaimed. HomeAdvisor and Thumbtack presence could not be confirmed.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Angi, Houzz, HomeAdvisor, and Thumbtack carry meaningful citation and backlink weight for roofing SEO independent of GBP. Gaps here leave known high-authority citation sources uncaptured, weakening the overall citation graph Google and AI systems use to confirm business legitimacy.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Brand Narrative</div>
+        <div class="finding-title">GBP Description Inconsistent With Website Narrative</div>
+      </div>
+      <span class="badge badge-urgent">Urgent</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">The live GBP description reads "Reliable, family-run contractor for roof installations, inspections and repairs." The website's core narrative leads with "Nashville's Trusted Roofer... Since 1981," "45+ Years Serving Nashville," and explicit residential/commercial service breadth.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">A divergent brand narrative between the two most-trusted data sources for this entity dilutes the consistency signal AI systems rely on to build a confident, citable summary of who the business is.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION D -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>Content &amp; Channel Activity</h2>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Google Business Profile</div>
+        <div class="finding-title">Posts Are Image-Only, No Supporting Copy</div>
+      </div>
+      <span class="badge badge-monitor">Monitor</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">Recent GBP posts consist of project images without accompanying details, offers, or announcement text.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">GBP posts without text content generate no fresh, indexable language for Google to associate with the profile — a recurring, low-effort keyword opportunity currently going unused.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-head">
+      <div class="finding-title-wrap">
+        <div class="finding-eyebrow">Social Presence</div>
+        <div class="finding-title">Most Active Channels Carry the Least SEO Weight</div>
+      </div>
+      <span class="badge badge-monitor">Monitor</span>
+    </div>
+    <div class="finding-body">
+      <div>
+        <div class="block-label">Evidence</div>
+        <div class="evidence">Instagram and TikTok are the most active listed channels. Facebook is linked but static; LinkedIn and YouTube are absent entirely.</div>
+      </div>
+      <div>
+        <div class="block-label">Consequence</div>
+        <div class="consequence">Instagram/TikTok activity contributes little to search or AI citation graphs for a local service business. YouTube in particular is a channel AI answer engines actively pull from for video and how-to context — its absence is a missed structural opportunity, not just a content gap.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSING / CONTACT -->
+<section class="closing">
+  <div class="closing-inner">
+    <div class="closing-eyebrow">Tony Web Studio</div>
+    <h2>An AI-First Agency Helping Roofers in Upstate U.S. With Search &amp; AI Visibility.</h2>
+    <p class="closing-sub">We help roofing and home-services businesses throughout the U.S.:</p>
+    <ul class="closing-list">
+      <li>Close the gap between what search engines and AI answer engines can see — and what their business actually offers.</li>
+      <li>Get cited in major AI engines such as AI Overviews, ChatGPT, Perplexity, and Bing.</li>
+      <li>Automate processes to surface only high-intent leads, so the team spends time on real jobs instead of tire-kickers and junk leads.</li>
+    </ul>
+    <div class="closing-rule"></div>
+
+    <div class="contact-grid">
+      <div class="contact-item">
+        <div class="meta-label">Website</div>
+        <div class="meta-value"><a href="https://www.tonywebstudio.com" target="_blank" rel="noopener">www.tonywebstudio.com</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="meta-label">Email</div>
+        <div class="meta-value"><a href="mailto:support@tonywebstudio.com">support@tonywebstudio.com</a></div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://tonywebstudio.com/book-a-consultation/" target="_blank" rel="noopener">Book a Free AI Visibility Call</a>
+      <a class="btn btn-secondary" href="https://tonywebstudio.com/web-development/managed-website-maintenance-care-and-support/" target="_blank" rel="noopener">Explore Website Care Plans</a>
+    </div>
+
+    <p class="closing-note">Not ready to book a call yet? Send a note to <a href="mailto:support@tonywebstudio.com">support@tonywebstudio.com</a> — it's the easiest way to start the conversation, and we'll reply directly with next steps.</p>
+
+    <div class="foot-line">This AI Visibility Report was prepared by the SEO Analysts at Tony Web Studio for Southern Roofing Co. (srctn.com). Findings are valid for 30 days from the review date — AI search behavior shifts frequently, and a re-audit is recommended after that window.</div>
+  </div>
+</section>
+
+</body>
+</html>
