@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CentiMark — Digital Visibility Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#00529c; --blue-d:#003a70; --blue-l:#e8f0f8; --blue-mid:#1a6fc4;
+    --gold:#f6b334; --gold-d:#d4930f; --gold-l:#fdf4e1;
+    --ink:#1a2430; --slate:#4a5867; --slate-l:#6b7887; --mute:#93a0ad;
+    --paper:#ffffff; --paper-2:#f5f8fb; --paper-3:#eaf1f7;
+    --line:#dce6ef; --line-2:#c8d6e3;
+    --ok:#1a8f5e; --ok-l:#e4f5ec; --warn:#c8890a; --warn-l:#fbf1dc; --bad:#d0432f; --bad-l:#fbe8e4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#0a1620;color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden;}
+  ::selection{background:var(--gold);color:var(--ink);}
+  h1,h2,h3,h4,.eyebrow,.score-n,.cwv .v,.sc .score-n,.dnum{font-family:'Oswald',sans-serif;}
+
+  /* ---------- deck frame ---------- */
+  .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+  .stage{position:relative;width:min(1180px,96vw);height:min(720px,92vh);background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.5);}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease, transform .45s ease;transform:translateX(30px);overflow-y:auto;overflow-x:hidden;}
+  .slide.active{opacity:1;visibility:visible;transform:none;}
+  .slide.prev{transform:translateX(-30px);}
+  .pad{padding:52px 60px;min-height:100%;}
+  @media(max-width:720px){.pad{padding:32px 26px;}}
+
+  .eyebrow{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-family:'Inter';}
+  .eyebrow::before{content:"";width:26px;height:3px;background:var(--gold);display:inline-block;}
+  h2{font-size:1.9rem;font-weight:600;letter-spacing:-0.01em;margin-bottom:12px;color:var(--ink);line-height:1.08;}
+  h2 em{font-style:normal;color:var(--blue);}
+  .lead{color:var(--slate);font-size:1.02rem;max-width:70ch;margin-bottom:26px;}
+
+  /* ---------- cover ---------- */
+  .cover{background:var(--blue);color:#fff;}
+  .cover::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--gold);}
+  .cover .pad{display:flex;flex-direction:column;justify-content:center;height:100%;}
+  .cover .logo-badge{background:#fff;border-radius:9px;padding:16px 20px;display:inline-flex;align-self:flex-start;box-shadow:0 4px 18px rgba(0,0,0,0.25);margin-bottom:38px;}
+  .cover .logo-badge img{height:38px;display:block;}
+  .cover .k{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px;}
+  .cover h1{font-family:'Oswald';font-size:3rem;font-weight:600;line-height:1.04;letter-spacing:-0.01em;margin-bottom:18px;max-width:20ch;}
+  .cover .sub{color:#bcd4ea;font-size:1.1rem;max-width:56ch;margin-bottom:40px;}
+  .cover .meta{display:flex;flex-wrap:wrap;gap:36px;border-top:1px solid rgba(255,255,255,0.18);padding-top:24px;}
+  .cover .meta span{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#8fb4d6;margin-bottom:4px;font-weight:600;}
+  .cover .meta strong{font-family:'Oswald';font-weight:400;font-size:1.05rem;color:#fff;}
+
+  /* ---------- scorecard ---------- */
+  .scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:8px;}
+  .sc{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--mute);border-radius:9px;padding:22px 18px;}
+  .sc.bad{border-top-color:var(--bad);} .sc.warn{border-top-color:var(--warn);}
+  .sc .score-n{font-size:2.7rem;font-weight:600;line-height:1;color:var(--ink);}
+  .sc.bad .score-n{color:var(--bad);} .sc.warn .score-n{color:var(--warn);}
+  .sc .score-n small{font-size:1rem;color:var(--mute);font-weight:400;}
+  .sc .lbl{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-l);font-weight:600;margin-top:8px;font-family:'Inter';}
+  .sc .meta2{font-size:.78rem;color:var(--mute);margin-top:5px;}
+
+  .callout{background:var(--blue-l);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:18px 22px;margin-top:22px;}
+  .callout p{color:var(--ink);font-size:.96rem;}
+  .callout strong{color:var(--blue);}
+  .callout.gold{background:var(--gold-l);border-left-color:var(--gold-d);}
+  .callout.gold strong{color:var(--gold-d);}
+
+  /* ---------- CWV ---------- */
+  .cwv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+  .cwv .m{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:16px 18px;}
+  .cwv .m .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .cwv .m .abbr{font-family:'Oswald';font-weight:600;font-size:.95rem;color:var(--ink);}
+  .cwv .m .v{font-family:'Oswald';font-weight:600;font-size:1.7rem;line-height:1;}
+  .cwv .m.bad .v{color:var(--bad);} .cwv .m.warn .v{color:var(--warn);} .cwv .m.ok .v{color:var(--ok);}
+  .cwv .m .full{font-size:.72rem;color:var(--slate-l);margin-top:5px;line-height:1.4;}
+  .badge{font-family:'Inter';font-weight:700;font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:100px;}
+  .badge.bad{background:var(--bad-l);color:var(--bad);} .badge.warn{background:var(--warn-l);color:var(--warn);} .badge.ok{background:var(--ok-l);color:var(--ok);}
+
+  /* ---------- table ---------- */
+  .tbl{width:100%;border-collapse:collapse;font-size:.9rem;}
+  .tbl th{font-family:'Inter';font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.62rem;color:var(--slate-l);text-align:left;padding:0 12px 10px;border-bottom:2px solid var(--line-2);}
+  .tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--slate);}
+  .tbl td:first-child{color:var(--ink);font-weight:600;width:28%;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .sev{font-family:'Inter';font-weight:700;font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:100px;white-space:nowrap;}
+  .sev.crit{background:var(--bad-l);color:var(--bad);} .sev.high{background:var(--warn-l);color:var(--warn);} .sev.med{background:var(--blue-l);color:var(--blue);}
+
+  /* ---------- domain cards ---------- */
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .dcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 22px;}
+  .dcard .dnum{font-family:'Oswald';font-weight:600;font-size:.78rem;color:var(--gold-d);letter-spacing:.1em;}
+  .dcard h3{font-size:1.08rem;font-weight:600;color:var(--ink);margin:3px 0 8px;}
+  .dcard p{color:var(--slate);font-size:.88rem;margin-bottom:8px;}
+  .dcard ul{list-style:none;}
+  .dcard li{font-size:.85rem;color:var(--slate);padding:5px 0 5px 20px;position:relative;border-top:1px solid var(--line);}
+  .dcard li:first-child{border-top:none;}
+  .dcard li::before{content:"";position:absolute;left:2px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--bad);}
+  .dcard li.w::before{background:var(--warn);}
+  .dcard li b{color:var(--ink);font-weight:600;}
+
+  /* ---------- vs ---------- */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .vs .col{padding:22px 24px;}
+  .vs .col.now{background:var(--bad-l);}
+  .vs .col.std{background:var(--ok-l);}
+  .vs .col h4{font-family:'Oswald';font-weight:600;font-size:.88rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(0,0,0,0.08);}
+  .vs .col.now h4{color:var(--bad);} .vs .col.std h4{color:var(--ok);}
+  .vs .col ul{list-style:none;}
+  .vs .col li{font-size:.85rem;padding:6px 0 6px 20px;position:relative;color:var(--slate);}
+  .vs .col li::before{position:absolute;left:0;font-weight:700;}
+  .vs .col.now li::before{content:"\00d7";color:var(--bad);}
+  .vs .col.std li::before{content:"\2713";color:var(--ok);}
+
+  /* ---------- closing slide ---------- */
+  .slide.closing{background:var(--blue);color:#fff;}
+  .slide.closing::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--gold);}
+  .slide.closing .pad{display:flex;flex-direction:column;justify-content:center;height:100%;}
+  .slide.closing .eyebrow{color:var(--gold);}
+  .slide.closing .eyebrow::before{background:var(--gold);}
+  .slide.closing h2{color:#fff;font-size:2rem;max-width:22ch;}
+  .slide.closing p{color:#cadeef;font-size:1.05rem;max-width:58ch;margin-bottom:14px;}
+  .slide.closing p strong{color:#fff;}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;}
+  .cta{display:inline-block;font-family:'Oswald';font-weight:600;font-size:.92rem;letter-spacing:.03em;text-transform:uppercase;padding:14px 28px;border-radius:7px;text-decoration:none;}
+  .cta.gold{background:var(--gold);color:var(--ink);}
+  .cta.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.5);}
+  .closing .foot{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.18);}
+  .closing .foot .mark{font-family:'Oswald';font-weight:600;font-size:1.05rem;color:#fff;letter-spacing:.03em;text-transform:uppercase;}
+  .closing .foot .tag{font-size:.86rem;color:#bcd4ea;margin-top:3px;font-style:italic;}
+
+  .slidenote{position:absolute;bottom:18px;left:60px;font-size:.72rem;color:var(--mute);}
+  .slide.cover .slidenote,.slide.closing .slidenote{color:rgba(255,255,255,0.5);}
+
+  /* ---------- nav chrome ---------- */
+  .nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:rgba(10,22,32,0.9);border:1px solid rgba(255,255,255,0.14);border-radius:100px;padding:8px 10px;z-index:50;backdrop-filter:blur(8px);}
+  .nav button{width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+  .nav button:hover{background:var(--gold);color:var(--ink);}
+  .nav button:disabled{opacity:.3;cursor:default;background:rgba(255,255,255,0.12);color:#fff;}
+  .nav .count{font-family:'Oswald';font-weight:500;color:#fff;font-size:.9rem;letter-spacing:.05em;min-width:56px;text-align:center;}
+  .nav .count b{color:var(--gold);}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:60;transition:width .45s ease;}
+
+  .hint{position:fixed;bottom:22px;right:26px;font-size:.72rem;color:rgba(255,255,255,0.4);z-index:50;}
+  @media(max-width:720px){.hint{display:none;}.slidenote{left:26px;}}
+
+  @media print{
+    body{overflow:visible;background:#fff;}
+    .deck{position:static;display:block;}
+    .stage{width:100%;height:auto;box-shadow:none;border-radius:0;}
+    .slide{position:static;opacity:1;visibility:visible;transform:none;height:auto;min-height:100vh;page-break-after:always;border-bottom:1px solid #eee;}
+    .nav,.hint,.progress{display:none;}
+    .cover,.slide.closing{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- SLIDE 1 · COVER -->
+    <section class="slide cover active">
+      <div class="pad">
+        <span class="logo-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACUCAYAAAC9WX9uAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDcuMi1jMDAwIDc5LjFiNjVhNzliNCwgMjAyMi8wNi8xMy0yMjowMTowMSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDIzLjUgKFdpbmRvd3MpIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOkNCQkEwQUQyRkZDOTExRUQ4RjU5RjM5ODNFNjIzNTkyIiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOkNCQkEwQUQzRkZDOTExRUQ4RjU5RjM5ODNFNjIzNTkyIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6Q0JCQTBBRDBGRkM5MTFFRDhGNTlGMzk4M0U2MjM1OTIiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6Q0JCQTBBRDFGRkM5MTFFRDhGNTlGMzk4M0U2MjM1OTIiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz44tkkRAAAfc0lEQVR42uyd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" alt="CentiMark"></span>
+        <div class="k">Prepared by Tony Web Studio</div>
+        <h1>The Reputation Is National. The Digital Signal Isn't Keeping Pace.</h1>
+        <p class="sub">An independent review of centimark.com's search performance, technical health, and AI-search readiness — measured against how commercial roofing buyers actually search in 2026.</p>
+        <div class="meta">
+          <div><span>Prepared for</span><strong>David LaMolinare · Branch Manager</strong></div>
+          <div><span>Domain</span><strong>centimark.com</strong></div>
+          <div><span>Date</span><strong>July 21, 2026</strong></div>
+        </div>
+        <div class="slidenote">Use → arrow keys or the controls below to advance</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 · VERDICT -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">The 60-second picture</div>
+        <h2>Four numbers from Google's own tools</h2>
+        <p class="lead">These aren't our opinions — they're the scores Google's public PageSpeed Insights and Rich Results Test returned for centimark.com.</p>
+        <div class="scorecard">
+          <div class="sc bad"><div class="score-n">41<small>/100</small></div><div class="lbl">Mobile Performance</div><div class="meta2">PageSpeed Insights</div></div>
+          <div class="sc bad"><div class="score-n">Fail</div><div class="lbl">Core Web Vitals</div><div class="meta2">Real-user field data</div></div>
+          <div class="sc bad"><div class="score-n">0</div><div class="lbl">Structured Data Items</div><div class="meta2">Rich Results Test</div></div>
+          <div class="sc warn"><div class="score-n">1</div><div class="lbl">robots.txt Error</div><div class="meta2">Crawl-blocking risk</div></div>
+        </div>
+        <div class="callout">
+          <p><strong>The through-line:</strong> a commercial buyer on a phone waits about five seconds for the page to become useful, and the systems that tell Google and AI engines <em>what CentiMark is</em> are largely absent. For a company that should be the default answer to "who are the established national commercial roofers," the digital layer is under-representing the business.</p>
+        </div>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 · CWV -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">Finding 01 · Performance</div>
+        <h2>The site failed Core Web Vitals</h2>
+        <p class="lead">Core Web Vitals are the real-user metrics Google uses as a direct ranking signal — measured from actual visitors, not a lab. CentiMark's homepage did not pass.</p>
+        <div class="cwv">
+          <div class="m bad"><div class="top"><span class="abbr">LCP</span><span class="badge bad">Poor</span></div><div class="v">5.0s</div><div class="full">Largest Contentful Paint — main content load. "Good" is under 2.5s.</div></div>
+          <div class="m ok"><div class="top"><span class="abbr">INP</span><span class="badge ok">Good</span></div><div class="v">87ms</div><div class="full">Interaction to Next Paint. This one passes cleanly.</div></div>
+          <div class="m warn"><div class="top"><span class="abbr">CLS</span><span class="badge warn">Needs Work</span></div><div class="v">0.11</div><div class="full">Cumulative Layout Shift. "Good" is under 0.10; this sits just over.</div></div>
+        </div>
+        <div class="cwv">
+          <div class="m bad"><div class="top"><span class="abbr">TTFB</span><span class="badge bad">Poor</span></div><div class="v">2.1s</div><div class="full">Time to First Byte — server response. "Good" is under 0.8s.</div></div>
+          <div class="m bad"><div class="top"><span class="abbr">FCP</span><span class="badge bad">Poor</span></div><div class="v">4.5s</div><div class="full">First Contentful Paint — first visible content.</div></div>
+          <div class="m bad"><div class="top"><span class="abbr">Score</span><span class="badge bad">Poor</span></div><div class="v">41</div><div class="full">Overall mobile score. Under 50 is Google's "poor" band.</div></div>
+        </div>
+        <div class="callout gold">
+          <p><strong>In plain terms:</strong> the 2.1-second server delay points to the platform working hard before a single pixel appears — compounded by render-blocking scripts and ~3.6 MB of page weight. A facilities manager comparing contractors on a phone feels this as "slow," and slow erodes trust before a word is read.</p>
+        </div>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 · SCHEMA/AI -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">Finding 02 · AI &amp; Search Readiness</div>
+        <h2>The site is invisible to machines as an <em>entity</em></h2>
+        <p class="lead">Google's Rich Results Test returned one verdict for the homepage: <strong>"No items detected."</strong> There is no structured data — no Organization markup, no FAQ markup, nothing that tells a search or AI engine what this business <em>is</em>, beyond the raw words on the page.</p>
+        <div class="callout">
+          <p><strong>Why this matters more every month:</strong> when a facilities director asks an AI engine <em>"who are the established national commercial roofing contractors with multi-site portfolio capability,"</em> the engine builds its answer partly from structured entity data — the machine-readable facts a site publishes about itself. CentiMark has the real credentials to be that answer: 100+ locations, 650+ crews, 55 years, national accounts. <strong>But to an AI crawler, none of it is declared in a form it can read.</strong> The contractor most deserving of the citation is among the hardest to cite.</p>
+        </div>
+        <div class="callout gold">
+          <p>The homepage also carries exactly one FAQ as plain text — a missed opportunity for FAQ rich results, and one small illustration of a broader pattern: good content that isn't marked up to be understood.</p>
+        </div>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 · TECHNICAL -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">Finding 03 · Technical &amp; Crawl Health</div>
+        <h2>Small errors that compound</h2>
+        <p class="lead">Individually minor. Together they signal a site not receiving disciplined technical maintenance — each one subtly undercutting how search and AI engines read the domain.</p>
+        <table class="tbl">
+          <thead><tr><th>What we found</th><th>Why it matters</th><th>Severity</th></tr></thead>
+          <tbody>
+            <tr><td>robots.txt invalid (1 error)</td><td>Flagged by Google's own SEO check. Malformed crawl instructions can misdirect how search and AI bots access the site.</td><td><span class="sev crit">Critical</span></td></tr>
+            <tr><td>og:url carries ad-campaign parameters</td><td>The canonical share URL is tagged with ad-tracking params — ad tracking baked into the page's identity, fragmenting how the URL is cached and shared.</td><td><span class="sev high">High</span></td></tr>
+            <tr><td>Two phone numbers on one page</td><td>Header shows 855-483-1975; footer shows 800-558-4100. Inconsistent contact info weakens trust and confuses call attribution.</td><td><span class="sev high">High</span></td></tr>
+            <tr><td>og:site_name typo — "Unites States"</td><td>A spelling error live in the site's own metadata — small, but visible to anyone who inspects the source.</td><td><span class="sev med">Medium</span></td></tr>
+            <tr><td>Twitter card set to "summary"</td><td>Shares render as a small thumbnail despite a proper image being available — under-using owned social real estate.</td><td><span class="sev med">Medium</span></td></tr>
+            <tr><td>Copyright © 2025 in footer</td><td>It's mid-2026. A stale year is a minor freshness signal and a detail sharp buyers notice.</td><td><span class="sev med">Medium</span></td></tr>
+          </tbody>
+        </table>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 · CONVERSION -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">Finding 04 · Conversion &amp; Buyer Experience</div>
+        <h2>Built to inform, not to convert</h2>
+        <p class="lead">The site reads as a well-stocked brochure. For a commercial buyer trying to <em>act</em> — request an assessment, reach the right branch — the path is thinner than the content.</p>
+        <div class="dgrid">
+          <div class="dcard"><div class="dnum">A</div><h3>The CTA disappears on scroll</h3><p>Primary calls-to-action sit in a sticky header that drops away once a visitor starts reading. At peak engagement, there's no persistent path to act.</p><ul><li>No lead-capture form above the fold</li><li>CTAs are click-through, not capture</li></ul></div>
+          <div class="dcard"><div class="dnum">B</div><h3>Architecture works against intent</h3><p>"Systems" (materials) outranks "Services" (what a buyer needs done) in the primary nav — materials science before buying intent.</p><ul><li><b>Systems</b> placed above <b>Services</b></li><li class="w">Homepage prose-heavy, not action-structured</li></ul></div>
+          <div class="dcard"><div class="dnum">C</div><h3>Authority isn't cited where buyers look</h3><p>A 55-year, 100+ location contractor links only to owned social — no Google, Trustpilot, Angi, or Houzz presence surfaced.</p><ul><li>No third-party review profiles linked</li><li class="w">Owned social only in footer</li></ul></div>
+          <div class="dcard"><div class="dnum">D</div><h3>The location network is diluted</h3><p>20+ Google Business Profiles all lead with the identical "CentiMark Corporation," none location-specific — a 100-location footprint reading to Google as one repeated entity.</p><ul><li>Profiles not location-differentiated</li><li class="w">Review volume low for company age &amp; size</li></ul></div>
+        </div>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 · REFERENCE -->
+    <section class="slide">
+      <div class="pad">
+        <div class="eyebrow">The standard for comparison</div>
+        <h2>What a conversion-built commercial roofing site does</h2>
+        <p class="lead">Not a theoretical bar — the pattern a purpose-built commercial roofing site follows today, measured the same way. The gap is the opportunity.</p>
+        <div class="vs">
+          <div class="col now">
+            <h4>centimark.com today</h4>
+            <ul>
+              <li>Zero structured data — no entity, service, or FAQ markup</li>
+              <li>CTA drops on scroll; no persistent capture</li>
+              <li>Failed Core Web Vitals (LCP 5.0s)</li>
+              <li>"Systems" ahead of "Services" in nav</li>
+              <li>Single plain-text FAQ</li>
+              <li>No third-party authority profiles</li>
+            </ul>
+          </div>
+          <div class="col std">
+            <h4>A conversion-built standard</h4>
+            <ul>
+              <li>Full schema: RoofingContractor, Service, FAQPage, AggregateRating</li>
+              <li>Sticky assessment form that persists through scroll</li>
+              <li>Performance-first build, fast first paint</li>
+              <li>Buyer-intent-first structure</li>
+              <li>Structured FAQ set, marked up for rich results</li>
+              <li>Visible proof, ratings, and local accountability</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout gold">
+          <p><strong>The point isn't that CentiMark should look like a regional shop.</strong> It's that a $1B national leader should out-perform one on every line above — and today, on the metrics machines actually read, it doesn't. That gap is entirely closable.</p>
+        </div>
+        <div class="slidenote">CentiMark Digital Visibility Audit · Tony Web Studio</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 · CLOSING -->
+    <section class="slide closing">
+      <div class="pad">
+        <div class="eyebrow">Where this could go</div>
+        <h2>The reputation is done. The digital signal is catchable.</h2>
+        <p>Everything here is diagnostic — the "what" and the "why." The "how" is a straightforward conversation, and none of it requires rebuilding what already works about CentiMark's presence.</p>
+        <p><strong>If this surfaced even one thing worth your team's attention,</strong> a short call is the fastest way to walk through what we found and what closing each gap would take — no obligation.</p>
+        <div class="cta-row">
+          <a class="cta gold" href="https://calendly.com/tonywebstudio/30min">Book a 20-min Walkthrough &rarr;</a>
+          <a class="cta ghost" href="mailto:support@tonywebstudio.com">Reply by Email</a>
+        </div>
+        <div class="foot">
+          <div class="mark">Tony Web Studio</div>
+          <div class="tag">We Build · We Automate · We Help Roofers Grow in U.S.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">&#8249;</button>
+  <div class="count"><b id="cur">1</b> / <span id="total">8</span></div>
+  <button id="next" aria-label="Next slide">&#8250;</button>
+</div>
+<div class="hint">← / → to navigate</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, n = slides.length;
+  var cur = document.getElementById('cur'), tot = document.getElementById('total');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var prog = document.getElementById('progress');
+  tot.textContent = n;
+  function show(k){
+    k = Math.max(0, Math.min(n-1, k));
+    slides.forEach(function(s,idx){
+      s.classList.remove('active','prev');
+      if(idx===k) s.classList.add('active');
+      else if(idx<k) s.classList.add('prev');
+    });
+    i = k;
+    cur.textContent = i+1;
+    prev.disabled = (i===0);
+    next.disabled = (i===n-1);
+    prog.style.width = ((i+1)/n*100) + '%';
+    slides[k].scrollTop = 0;
+  }
+  prev.onclick = function(){ show(i-1); };
+  next.onclick = function(){ show(i+1); };
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){ show(i+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ show(i-1); }
+    else if(e.key==='Home'){ show(0); }
+    else if(e.key==='End'){ show(n-1); }
+  });
+  // swipe
+  var x0=null;
+  document.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if(Math.abs(dx)>50){ show(dx<0 ? i+1 : i-1); }
+    x0=null;
+  },{passive:true});
+  show(0);
+})();
+</script>
+</body>
+</html>
