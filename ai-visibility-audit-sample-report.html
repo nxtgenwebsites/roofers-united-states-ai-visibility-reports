@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Visibility &amp; Search Readiness Audit — Sample Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0b0d0f; --charcoal:#16191d; --charcoal-2:#1e2227; --dgrey:#2a2f36; --dgrey-2:#363c44;
+    --orange:#ff6a1f; --orange-b:#ff8845; --orange-d:#d94e08;
+    --white:#ffffff; --lgrey:#d8dde3; --mgrey:#9aa3ad; --dim:#6c757e;
+    --line:rgba(255,255,255,0.08); --line-2:rgba(255,255,255,0.14); --line-o:rgba(255,106,31,0.28);
+    --bad:#ff5340; --warn:#ffb020; --ok:#2fd08a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--black);color:var(--lgrey);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden;}
+  ::selection{background:var(--orange);color:#fff;}
+  h1,h2,h3,h4,.ey,.big,.sn,.mv{font-family:'Oswald',sans-serif;}
+
+  .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+  .stage{position:relative;width:min(1200px,96vw);height:min(740px,93vh);background:var(--charcoal);border-radius:12px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7);border:1px solid var(--line);}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s ease,transform .4s ease;transform:translateX(26px);overflow-y:auto;overflow-x:hidden;}
+  .slide.active{opacity:1;visibility:visible;transform:none;}
+  .slide.prev{transform:translateX(-26px);}
+  .pad{padding:44px 54px 60px;min-height:100%;}
+  @media(max-width:760px){.pad{padding:28px 22px 60px;}}
+
+  .ey{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-family:'Inter';}
+  .ey::before{content:"";width:24px;height:3px;background:var(--orange);display:inline-block;}
+  h2{font-size:1.75rem;font-weight:600;letter-spacing:-0.01em;margin-bottom:10px;color:var(--white);line-height:1.1;}
+  h2 em{font-style:normal;color:var(--orange);}
+  .lead{color:var(--mgrey);font-size:.97rem;max-width:74ch;margin-bottom:24px;}
+
+  /* cover */
+  .cover{background:linear-gradient(160deg,var(--charcoal-2) 0%,var(--black) 100%);}
+  .cover::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--orange);}
+  .cover::after{content:"";position:absolute;right:-160px;top:-160px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,31,0.16),transparent 66%);pointer-events:none;}
+  .cover .pad{display:flex;flex-direction:column;justify-content:center;height:100%;position:relative;z-index:2;}
+  .chip{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;border:1px solid var(--line-o);border-radius:100px;padding:7px 16px;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:30px;}
+  .chip .d{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange);}
+  .cover h1{font-family:'Oswald';font-size:3.1rem;font-weight:600;line-height:1.03;color:var(--white);max-width:19ch;margin-bottom:16px;}
+  .cover h1 em{font-style:normal;color:var(--orange);display:block;}
+  .cover .sub{color:var(--mgrey);font-size:1.06rem;max-width:56ch;margin-bottom:34px;}
+  .cover .meta{display:flex;flex-wrap:wrap;gap:32px;border-top:1px solid var(--line);padding-top:22px;}
+  .cover .meta span{display:block;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:4px;font-weight:700;}
+  .cover .meta strong{font-family:'Oswald';font-weight:400;font-size:1rem;color:var(--white);}
+  .anon{margin-top:26px;background:var(--dgrey);border-left:3px solid var(--orange);border-radius:0 7px 7px 0;padding:13px 18px;font-size:.83rem;color:var(--mgrey);max-width:62ch;}
+  .anon b{color:var(--white);}
+
+  /* scope grid */
+  .scope{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .sc-col{background:var(--charcoal-2);border:1px solid var(--line);border-top:2px solid var(--orange);border-radius:8px;padding:16px 15px;}
+  .sc-col h4{font-size:.8rem;font-weight:600;color:var(--white);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;line-height:1.2;}
+  .sc-col ul{list-style:none;}
+  .sc-col li{font-size:.76rem;color:var(--mgrey);padding:4px 0 4px 13px;position:relative;line-height:1.4;}
+  .sc-col li::before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--dim);}
+
+  /* scorecard */
+  .cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;}
+  .kc{background:var(--charcoal-2);border:1px solid var(--line);border-top:3px solid var(--dim);border-radius:9px;padding:20px 18px;}
+  .kc.bad{border-top-color:var(--bad);} .kc.warn{border-top-color:var(--warn);} .kc.ok{border-top-color:var(--ok);}
+  .kc .big{font-size:2.5rem;font-weight:600;line-height:1;color:var(--white);}
+  .kc.bad .big{color:var(--bad);} .kc.warn .big{color:var(--warn);} .kc.ok .big{color:var(--ok);}
+  .kc .big small{font-size:.9rem;color:var(--dim);font-weight:400;}
+  .kc .lb{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mgrey);font-weight:700;margin-top:8px;}
+  .kc .mt{font-size:.74rem;color:var(--dim);margin-top:4px;}
+
+  /* metrics */
+  .m3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:11px;}
+  .mm{background:var(--charcoal-2);border:1px solid var(--line);border-radius:8px;padding:15px 16px;}
+  .mm .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .mm .ab{font-family:'Oswald';font-weight:500;font-size:.88rem;color:var(--white);}
+  .mm .mv{font-weight:600;font-size:1.6rem;line-height:1;}
+  .mm.bad .mv{color:var(--bad);} .mm.warn .mv{color:var(--warn);} .mm.ok .mv{color:var(--ok);}
+  .mm .fl{font-size:.7rem;color:var(--dim);margin-top:4px;line-height:1.4;}
+  .bg{font-size:.54rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:100px;}
+  .bg.bad{background:rgba(255,83,64,0.14);color:var(--bad);} .bg.warn{background:rgba(255,176,32,0.14);color:var(--warn);} .bg.ok{background:rgba(47,208,138,0.14);color:var(--ok);}
+
+  /* check list — absent/present */
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .ck{display:flex;align-items:flex-start;gap:11px;background:var(--charcoal-2);border:1px solid var(--line);border-radius:7px;padding:12px 14px;}
+  .ck .ic{width:19px;height:19px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;margin-top:1px;}
+  .ck.miss .ic{background:rgba(255,83,64,0.16);color:var(--bad);}
+  .ck.part .ic{background:rgba(255,176,32,0.16);color:var(--warn);}
+  .ck.has .ic{background:rgba(47,208,138,0.16);color:var(--ok);}
+  .ck .tx b{display:block;color:var(--white);font-size:.85rem;font-weight:600;margin-bottom:2px;}
+  .ck .tx span{font-size:.76rem;color:var(--mgrey);line-height:1.42;}
+
+  /* table */
+  .tb{width:100%;border-collapse:collapse;font-size:.84rem;}
+  .tb th{font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:.6rem;color:var(--dim);text-align:left;padding:0 11px 9px;border-bottom:1px solid var(--line-2);}
+  .tb td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mgrey);}
+  .tb td:first-child{color:var(--white);font-weight:600;width:30%;}
+  .tb tr:last-child td{border-bottom:none;}
+  .sv{font-weight:800;font-size:.54rem;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:100px;white-space:nowrap;}
+  .sv.c{background:rgba(255,83,64,0.14);color:var(--bad);}
+  .sv.h{background:rgba(255,176,32,0.14);color:var(--warn);}
+  .sv.m{background:rgba(255,106,31,0.13);color:var(--orange-b);}
+
+  .note{background:var(--dgrey);border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:16px 20px;margin-top:18px;}
+  .note p{color:var(--lgrey);font-size:.9rem;}
+  .note strong{color:var(--orange);}
+
+  /* impact cards */
+  .imp{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+  .ic2{background:var(--charcoal-2);border:1px solid var(--line);border-radius:9px;padding:18px 20px;}
+  .ic2 .sn{font-size:.72rem;color:var(--orange);letter-spacing:.1em;font-weight:600;}
+  .ic2 h3{font-size:1rem;font-weight:600;color:var(--white);margin:3px 0 7px;}
+  .ic2 p{font-size:.83rem;color:var(--mgrey);}
+  .ic2 ul{list-style:none;margin-top:8px;}
+  .ic2 li{font-size:.79rem;color:var(--mgrey);padding:5px 0 5px 17px;position:relative;border-top:1px solid var(--line);}
+  .ic2 li:first-child{border-top:none;}
+  .ic2 li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--bad);}
+  .ic2 li.w::before{background:var(--warn);}
+
+  /* closing */
+  .closing{background:linear-gradient(160deg,var(--charcoal-2) 0%,var(--black) 100%);}
+  .closing::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--orange);}
+  .closing::after{content:"";position:absolute;left:-140px;bottom:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,31,0.14),transparent 66%);pointer-events:none;}
+  .closing .pad{display:flex;flex-direction:column;justify-content:center;height:100%;position:relative;z-index:2;}
+  .closing h2{font-size:2rem;max-width:22ch;}
+  .closing p{color:var(--mgrey);font-size:1rem;max-width:58ch;margin-bottom:13px;}
+  .closing p strong{color:var(--white);}
+  .ctas{display:flex;flex-wrap:wrap;gap:11px;margin-top:22px;}
+  .cta{display:inline-block;font-family:'Oswald';font-weight:500;font-size:.88rem;letter-spacing:.04em;text-transform:uppercase;padding:13px 26px;border-radius:6px;text-decoration:none;}
+  .cta.o{background:var(--orange);color:#fff;}
+  .cta.g{background:transparent;color:var(--white);border:1.5px solid var(--line-2);}
+  .foot{margin-top:38px;padding-top:20px;border-top:1px solid var(--line);}
+  .foot .mk{font-family:'Oswald';font-weight:600;font-size:1.05rem;color:var(--white);letter-spacing:.04em;text-transform:uppercase;}
+  .foot .tg{font-size:.83rem;color:var(--mgrey);margin-top:3px;font-style:italic;}
+
+  .sname{position:absolute;bottom:16px;left:54px;font-size:.68rem;color:var(--dim);letter-spacing:.04em;}
+  @media(max-width:760px){.sname{left:22px;}}
+
+  /* nav */
+  .nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(11,13,15,0.94);border:1px solid var(--line-2);border-radius:100px;padding:7px 9px;z-index:50;backdrop-filter:blur(8px);}
+  .nav button{width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.09);color:#fff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+  .nav button:hover:not(:disabled){background:var(--orange);}
+  .nav button:disabled{opacity:.25;cursor:default;}
+  .nav .ct{font-family:'Oswald';font-weight:500;color:var(--white);font-size:.86rem;letter-spacing:.05em;min-width:52px;text-align:center;}
+  .nav .ct b{color:var(--orange);}
+  .prog{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .4s ease;}
+  .hint{position:fixed;bottom:22px;right:24px;font-size:.7rem;color:var(--dim);z-index:50;}
+  @media(max-width:760px){.hint{display:none;}}
+
+  @media(max-width:900px){
+    .scope{grid-template-columns:1fr 1fr;}
+    .cards4{grid-template-columns:1fr 1fr;}
+    .m3{grid-template-columns:1fr;}
+    .checks,.imp{grid-template-columns:1fr;}
+    .cover h1{font-size:2rem;}
+    h2{font-size:1.4rem;}
+    .tb thead{display:none;}
+    .tb td{display:block;border:none;padding:3px 0;}
+    .tb tr{display:block;padding:12px 0;border-bottom:1px solid var(--line);}
+    .tb td:first-child{font-size:.95rem;padding-top:10px;width:auto;}
+  }
+  @media print{
+    body{overflow:visible;}
+    .deck{position:static;display:block;}
+    .stage{width:100%;height:auto;box-shadow:none;border-radius:0;border:none;}
+    .slide{position:static;opacity:1;visibility:visible;transform:none;height:auto;min-height:100vh;page-break-after:always;}
+    .nav,.hint,.prog{display:none;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="deck"><div class="stage" id="stage">
+
+<!-- 1 COVER -->
+<section class="slide cover active">
+  <div class="pad">
+    <span class="chip"><span class="d"></span>Sample Report · Findings Only</span>
+    <h1>AI Visibility &amp; Search<em>Readiness Audit</em></h1>
+    <p class="sub">A findings-only diagnostic of how a website is read — or ignored — by Google, ChatGPT, Perplexity, and the AI answer engines now deciding who gets recommended.</p>
+    <div class="meta">
+      <div><span>Subject</span><strong>$1B National Commercial Roofing Contractor</strong></div>
+      <div><span>Pages Audited</span><strong>Homepage + Site Signals</strong></div>
+      <div><span>Checks Run</span><strong>60+ across 8 categories</strong></div>
+    </div>
+    <div class="anon"><b>This is a real audit, anonymized.</b> Company name, logo and identifying details removed. Every score, metric and finding is unedited — taken from Google's own public diagnostic tools.</div>
+    <div class="sname">Use &rarr; or the controls below to advance</div>
+  </div>
+</section>
+
+<!-- 2 SCOPE -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">What gets audited</div>
+    <h2>60+ checks across 8 categories</h2>
+    <p class="lead">AI engines don't read a website the way a person does. They parse structure, extract facts, and decide whether a business is citable. These are the signals that decide it.</p>
+    <div class="scope">
+      <div class="sc-col"><h4>Entity &amp; Structured Data</h4><ul>
+        <li>Organization markup</li><li>LocalBusiness / industry type</li><li>Service definitions</li><li>FAQ markup</li><li>Breadcrumb trail</li><li>Rating &amp; review markup</li><li>Leadership / author entities</li><li>Entity disambiguation links</li><li>Knowledge-graph linkage</li></ul></div>
+      <div class="sc-col"><h4>AI Crawler Access</h4><ul>
+        <li>robots.txt validity</li><li>GPTBot permissions</li><li>ClaudeBot permissions</li><li>PerplexityBot permissions</li><li>Google-Extended status</li><li>Common Crawl access</li><li>llms.txt presence</li><li>Sitemap health</li><li>Render dependency</li></ul></div>
+      <div class="sc-col"><h4>Answer Extractability</h4><ul>
+        <li>Answer-first content blocks</li><li>Question-formed headings</li><li>Definitional statements</li><li>Heading hierarchy</li><li>Semantic HTML use</li><li>List &amp; table structure</li><li>Topic depth per page</li><li>Entity consistency</li></ul></div>
+      <div class="sc-col"><h4>Performance</h4><ul>
+        <li>Largest Contentful Paint</li><li>Interaction to Next Paint</li><li>Cumulative Layout Shift</li><li>Time to First Byte</li><li>First Contentful Paint</li><li>Total page weight</li><li>Render-blocking load</li><li>Unused code volume</li></ul></div>
+      <div class="sc-col"><h4>Authority Signals</h4><ul>
+        <li>Third-party review profiles</li><li>Review volume &amp; recency</li><li>Directory citations</li><li>Industry listings</li><li>Knowledge-base presence</li><li>Cross-platform consistency</li></ul></div>
+      <div class="sc-col"><h4>Local &amp; Multi-Site</h4><ul>
+        <li>Business profile optimization</li><li>Location differentiation</li><li>Location-level pages</li><li>Service-area definition</li><li>NAP consistency</li></ul></div>
+      <div class="sc-col"><h4>Technical Hygiene</h4><ul>
+        <li>Title &amp; description integrity</li><li>Canonical consistency</li><li>Open Graph completeness</li><li>Social card configuration</li><li>Duplicate signals</li><li>Freshness indicators</li></ul></div>
+      <div class="sc-col"><h4>Conversion Path</h4><ul>
+        <li>Persistent CTA presence</li><li>Lead capture availability</li><li>Navigation vs buyer intent</li><li>Contact consistency</li><li>Trust placement</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 VERDICT -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Headline results</div>
+    <h2>Four numbers, straight from Google</h2>
+    <p class="lead">Not opinions. These are the scores returned by Google PageSpeed Insights and the Google Rich Results Test for a company doing roughly $1B in annual revenue.</p>
+    <div class="cards4">
+      <div class="kc bad"><div class="big">41<small>/100</small></div><div class="lb">Mobile Performance</div><div class="mt">PageSpeed Insights</div></div>
+      <div class="kc bad"><div class="big">Fail</div><div class="lb">Core Web Vitals</div><div class="mt">Real-user field data</div></div>
+      <div class="kc bad"><div class="big">0</div><div class="lb">Structured Data Items</div><div class="mt">Rich Results Test</div></div>
+      <div class="kc warn"><div class="big">1</div><div class="lb">robots.txt Error</div><div class="mt">Crawl-blocking risk</div></div>
+    </div>
+    <div class="note"><p><strong>The pattern:</strong> a business with five decades of reputation, 100+ locations and a nationally recognized name — and the machines now deciding who gets recommended cannot read what it is. Scale and reputation do not translate automatically into AI visibility. They have to be declared in a form machines parse.</p></div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 4 PERFORMANCE -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 01 · Performance</div>
+    <h2>Failed Core Web Vitals</h2>
+    <p class="lead">Core Web Vitals are measured from real visitors, not simulations, and feed directly into ranking. This site did not pass.</p>
+    <div class="m3">
+      <div class="mm bad"><div class="t"><span class="ab">LCP</span><span class="bg bad">Poor</span></div><div class="mv">5.0s</div><div class="fl">Largest Contentful Paint. Threshold for good: under 2.5s.</div></div>
+      <div class="mm ok"><div class="t"><span class="ab">INP</span><span class="bg ok">Good</span></div><div class="mv">87ms</div><div class="fl">Interaction to Next Paint. Passes cleanly.</div></div>
+      <div class="mm warn"><div class="t"><span class="ab">CLS</span><span class="bg warn">Marginal</span></div><div class="mv">0.11</div><div class="fl">Cumulative Layout Shift. Threshold: under 0.10.</div></div>
+    </div>
+    <div class="m3">
+      <div class="mm bad"><div class="t"><span class="ab">TTFB</span><span class="bg bad">Poor</span></div><div class="mv">2.1s</div><div class="fl">Time to First Byte. Threshold: under 0.8s.</div></div>
+      <div class="mm bad"><div class="t"><span class="ab">FCP</span><span class="bg bad">Poor</span></div><div class="mv">4.5s</div><div class="fl">First Contentful Paint — first visible content.</div></div>
+      <div class="mm bad"><div class="t"><span class="ab">Weight</span><span class="bg bad">Heavy</span></div><div class="mv">3.6MB</div><div class="fl">Total network payload on a single page load.</div></div>
+    </div>
+    <div class="note"><p><strong>Also recorded:</strong> 5,140ms of render-blocking requests, 718 KiB of unused JavaScript, 111 KiB of unused CSS, 720ms lost to font display, and forced reflow during load. A buyer comparing three contractors on a phone experiences this as hesitation — and hesitation is measured, and ranked.</p></div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 5 STRUCTURED DATA -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 02 · Entity Definition</div>
+    <h2>Zero structured data. <em>Nothing declared.</em></h2>
+    <p class="lead">Google's Rich Results Test returned one line for this homepage: <strong>"No items detected."</strong> Below is what an AI engine looks for to understand a business as an entity — and what it found here.</p>
+    <div class="checks">
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Organization schema</b><span>Absent. No machine-readable declaration of company identity, size, or legitimacy.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>LocalBusiness / industry type</b><span>Absent. Nothing classifying the business into its trade category.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Service schema</b><span>Absent. Services described in prose only — not enumerated for machines.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>FAQPage schema</b><span>Absent. One plain-text FAQ on the page, marked up as nothing.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>AggregateRating / Review</b><span>Absent. No structured proof of reputation available for citation.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>BreadcrumbList</b><span>Absent. Site hierarchy undeclared, weakening topical context.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>sameAs entity links</b><span>Absent. No disambiguation tying the brand to its known profiles.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Leadership / Person entities</b><span>Absent. No named expertise signals — a core input to experience and authority scoring.</span></div></div>
+    </div>
+    <div class="note"><p><strong>Why this decides citations:</strong> when a buyer asks an AI engine to recommend a contractor, the engine assembles its shortlist partly from structured entity data — the machine-readable facts a site publishes about itself. This company has the credentials to be the default answer. It has not declared a single one in a form that can be read.</p></div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 6 CRAWLER ACCESS -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 03 · AI Crawler Access</div>
+    <h2>The front door has a broken lock</h2>
+    <p class="lead">Before an AI engine can cite a site, it has to be permitted to read it — and be able to render it without executing heavy scripts. Both were compromised here.</p>
+    <div class="checks">
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>robots.txt validity</b><span>Invalid — 1 error returned by Google's own crawling check. Malformed directives create unpredictable crawler behaviour.</span></div></div>
+      <div class="ck part"><div class="ic">!</div><div class="tx"><b>AI bot directives</b><span>No explicit handling for GPTBot, ClaudeBot, PerplexityBot, CCBot or Google-Extended. Access left to default interpretation of a file that fails validation.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>llms.txt</b><span>Absent. No AI-readable summary of what the business is or which pages matter.</span></div></div>
+      <div class="ck part"><div class="ic">!</div><div class="tx"><b>Render dependency</b><span>Heavy render-blocking load. Content that depends on script execution is at risk of being missed by crawlers that don't run JavaScript.</span></div></div>
+      <div class="ck part"><div class="ic">!</div><div class="tx"><b>Canonical integrity</b><span>Canonical social URL carries live ad-campaign tracking parameters, fragmenting the page's declared identity.</span></div></div>
+      <div class="ck has"><div class="ic">&#10003;</div><div class="tx"><b>Standard indexing</b><span>Page is set to index and follow, and crawled successfully. Baseline access is intact.</span></div></div>
+    </div>
+    <div class="note"><p><strong>The compounding risk:</strong> a crawl-instruction file that fails validation is not a cosmetic defect. It governs which engines are permitted to read the site at all — and it is the single cheapest way to become invisible to a channel you never knew you were losing.</p></div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 7 EXTRACTABILITY -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 04 · Answer Extractability</div>
+    <h2>Written for readers. Unreadable to engines.</h2>
+    <p class="lead">AI engines cite content they can lift cleanly — a direct answer, in a recognizable structure, attached to a defined entity. This site's content is well-written prose that resists extraction.</p>
+    <div class="checks">
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Answer-first blocks</b><span>Content opens with narrative framing rather than direct, liftable answers.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Question-formed headings</b><span>Headings describe topics, not the questions buyers actually ask.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>FAQ depth</b><span>A single question on the homepage. Insufficient surface for answer-engine matching.</span></div></div>
+      <div class="ck part"><div class="ic">!</div><div class="tx"><b>Heading hierarchy</b><span>Heading levels not in sequential order — flagged in accessibility testing, and it weakens document structure parsing.</span></div></div>
+      <div class="ck miss"><div class="ic">&times;</div><div class="tx"><b>Definitional statements</b><span>No clear "X is Y" statements tying the company to its category and capabilities.</span></div></div>
+      <div class="ck part"><div class="ic">!</div><div class="tx"><b>Commercial query alignment</b><span>Content oriented to general roofing interest, not the portfolio, multi-site and specification language commercial buyers actually use.</span></div></div>
+    </div>
+    <div class="note"><p><strong>The gap in one line:</strong> a facilities director asking an engine about multi-site portfolio capability, emergency response coverage, or system specification gets an answer assembled from whoever wrote extractably. Being the biggest is not the same as being the most quotable.</p></div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 8 AUTHORITY + LOCAL -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 05 · Authority &amp; Local Footprint</div>
+    <h2>Reputation that machines can't verify</h2>
+    <p class="lead">AI engines cross-check claims against third-party sources. Where a business has no verifiable external footprint, its own claims carry less weight.</p>
+    <div class="imp">
+      <div class="ic2"><div class="sn">A</div><h3>No third-party authority profiles</h3><p>The site links only to owned social channels. Independent review and verification platforms — the sources engines weight most heavily — are not represented.</p><ul><li>No independent review platform presence surfaced</li><li>No industry directory or trade listings linked</li><li class="w">Owned social only, in footer</li></ul></div>
+      <div class="ic2"><div class="sn">B</div><h3>Review volume far below company scale</h3><p>Review counts across visible profiles are a fraction of what a company of this age, size and footprint would be expected to hold.</p><ul><li>Volume inconsistent with 50+ year operating history</li><li class="w">Thin recency signals</li></ul></div>
+      <div class="ic2"><div class="sn">C</div><h3>20+ location profiles, zero differentiation</h3><p>Every business profile across North America carries the identical corporate name with no location-level identity. A 100-location advantage reads to search engines as one entity repeated.</p><ul><li>No location-specific naming or content</li><li>Local search advantage unclaimed</li><li class="w">Multi-site footprint not leveraged</li></ul></div>
+      <div class="ic2"><div class="sn">D</div><h3>Contact signals inconsistent</h3><p>Two different primary phone numbers appear on a single page. Inconsistent contact data weakens local trust signals and fragments attribution.</p><ul><li>Conflicting numbers header vs footer</li><li class="w">Cross-platform consistency unverified</li></ul></div>
+    </div>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 9 HYGIENE + CONVERSION -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Finding 06 · Technical Hygiene &amp; Conversion Path</div>
+    <h2>Small defects, visible to anyone looking</h2>
+    <table class="tb">
+      <thead><tr><th>Finding</th><th>Observed impact</th><th>Severity</th></tr></thead>
+      <tbody>
+        <tr><td>Canonical URL carries ad-tracking parameters</td><td>The page's declared identity includes live campaign tracking, fragmenting how the URL is shared, cached and attributed.</td><td><span class="sv c">Critical</span></td></tr>
+        <tr><td>Conflicting phone numbers on one page</td><td>Header and footer publish different primary numbers. Weakens trust and breaks call attribution.</td><td><span class="sv h">High</span></td></tr>
+        <tr><td>Spelling error in site metadata</td><td>A misspelling is live in the site's own machine-readable metadata — visible to any engine or person inspecting source.</td><td><span class="sv m">Medium</span></td></tr>
+        <tr><td>Social card configured to smallest format</td><td>Shared links render as a minor thumbnail despite a full-size image being available. Owned distribution under-used.</td><td><span class="sv m">Medium</span></td></tr>
+        <tr><td>Copyright year out of date</td><td>Footer declares a prior year. A freshness signal, and a detail sharp buyers notice.</td><td><span class="sv m">Medium</span></td></tr>
+        <tr><td>Primary CTA drops on scroll</td><td>Calls-to-action sit in a header that disappears once reading begins. At peak engagement there is no persistent path to act.</td><td><span class="sv c">Critical</span></td></tr>
+        <tr><td>No lead capture above the fold</td><td>All conversion paths are click-through to another page. Nothing captures intent where it forms.</td><td><span class="sv h">High</span></td></tr>
+        <tr><td>Navigation ordered against buyer intent</td><td>Product/material taxonomy is placed above the services a buyer is actually searching to purchase.</td><td><span class="sv h">High</span></td></tr>
+      </tbody>
+    </table>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 10 SUMMARY -->
+<section class="slide">
+  <div class="pad">
+    <div class="ey">Findings register</div>
+    <h2>What the audit returned</h2>
+    <p class="lead">Every item below was confirmed against Google's public diagnostic tooling or the live page source. Findings only — remediation is scoped separately.</p>
+    <div class="cards4" style="margin-bottom:18px;">
+      <div class="kc bad"><div class="big">19</div><div class="lb">Total findings</div><div class="mt">Across 8 categories</div></div>
+      <div class="kc bad"><div class="big">5</div><div class="lb">Critical</div><div class="mt">Direct visibility impact</div></div>
+      <div class="kc warn"><div class="big">6</div><div class="lb">High</div><div class="mt">Compounding effect</div></div>
+      <div class="kc"><div class="big">8</div><div class="lb">Medium</div><div class="mt">Hygiene &amp; consistency</div></div>
+    </div>
+    <table class="tb">
+      <thead><tr><th>Category</th><th>Status</th><th>Weight</th></tr></thead>
+      <tbody>
+        <tr><td>Entity &amp; structured data</td><td>Zero items detected across all schema types checked</td><td><span class="sv c">Critical</span></td></tr>
+        <tr><td>AI crawler access</td><td>Crawl directive file fails validation; no AI-agent handling declared</td><td><span class="sv c">Critical</span></td></tr>
+        <tr><td>Performance / Core Web Vitals</td><td>Failed assessment on real-user data; 41/100 mobile</td><td><span class="sv c">Critical</span></td></tr>
+        <tr><td>Answer extractability</td><td>Content structure resists citation; single FAQ; no answer-first blocks</td><td><span class="sv h">High</span></td></tr>
+        <tr><td>Authority footprint</td><td>No third-party verification profiles; review volume below scale</td><td><span class="sv h">High</span></td></tr>
+        <tr><td>Local &amp; multi-site signals</td><td>20+ profiles undifferentiated; location advantage unclaimed</td><td><span class="sv h">High</span></td></tr>
+        <tr><td>Technical hygiene</td><td>Canonical pollution, metadata error, contact conflict, stale year</td><td><span class="sv m">Medium</span></td></tr>
+        <tr><td>Conversion path</td><td>CTA non-persistent; no capture at point of intent</td><td><span class="sv c">Critical</span></td></tr>
+      </tbody>
+    </table>
+    <div class="sname">AI Visibility &amp; Search Readiness Audit — Sample</div>
+  </div>
+</section>
+
+<!-- 11 CLOSING -->
+<section class="slide closing">
+  <div class="pad">
+    <div class="ey">What this is</div>
+    <h2>This is the report. Yours, on your site, free.</h2>
+    <p>Everything you've just seen was produced for one company, from public diagnostic tools and their live site. <strong>No fixes, no recommendations — findings only.</strong> What's wrong, and what it's costing in visibility.</p>
+    <p>We run the same audit for roofing companies at no charge and no obligation. You keep the report whether you do anything with it or not.</p>
+    <div class="ctas">
+      <a class="cta o" href="mailto:faheem@tonywebstudio.com?subject=AI%20Visibility%20Audit%20Request">Request Your Audit &rarr;</a>
+      <a class="cta g" href="https://calendly.com/tonywebstudio/30min">Talk It Through</a>
+    </div>
+    <div class="foot">
+      <div class="mk">Tony Web Studio</div>
+      <div class="tg">We Build · We Automate · We Help Roofers Grow in U.S.</div>
+      <p style="font-size:.78rem;color:var(--dim);margin-top:14px;max-width:70ch;">Sample report. Subject company anonymized; all metrics unedited. Findings sourced from Google PageSpeed Insights, Google Rich Results Test and live page inspection. Point-in-time assessment — metrics change over time.</p>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<div class="nav">
+  <button id="p" aria-label="Previous">&#8249;</button>
+  <div class="ct"><b id="c">1</b> / <span id="t">11</span></div>
+  <button id="n" aria-label="Next">&#8250;</button>
+</div>
+<div class="hint">&larr; / &rarr; to navigate</div>
+
+<script>
+(function(){
+  var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+  var c=document.getElementById('c'),t=document.getElementById('t'),p=document.getElementById('p'),nx=document.getElementById('n'),pr=document.getElementById('prog');
+  t.textContent=n;
+  function go(k){k=Math.max(0,Math.min(n-1,k));s.forEach(function(el,j){el.classList.remove('active','prev');if(j===k)el.classList.add('active');else if(j<k)el.classList.add('prev');});i=k;c.textContent=i+1;p.disabled=(i===0);nx.disabled=(i===n-1);pr.style.width=((i+1)/n*100)+'%';s[k].scrollTop=0;}
+  p.onclick=function(){go(i-1);};nx.onclick=function(){go(i+1);};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='PageDown')go(i+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(n-1);});
+  var x=null;document.addEventListener('touchstart',function(e){x=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){if(x===null)return;var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?i+1:i-1);x=null;},{passive:true});
+  go(0);
+})();
+</script>
+</body></html>
